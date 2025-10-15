@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoisNature - Boutique</title>
+  <style>
+    body { font-family: Poppins, sans-serif; margin: 0; background: #f5f2ee; }
+    header { background: #3e2f1c; color: white; text-align: center; padding: 1rem; }
+    nav a { color: white; text-decoration: none; margin: 0 10px; }
+    h2 { text-align: center; color: #3e2f1c; }
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 20px; }
+    .product { background: white; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 10px; text-align: center; }
+    .product img { width: 100%; border-radius: 10px; }
+    button { background: #3e2f1c; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; }
+    #cart { background: white; padding: 20px; border-radius: 10px; margin: 20px; }
+    #cart ul { list-style: none; padding: 0; }
+    #cart li { display: flex; justify-content: space-between; margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BoisNature</h1>
+    <nav>
+      <a href="#">Accueil</a>
+      <a href="#">Boutique</a>
+      <a href="#">Panier</a>
+    </nav>
+  </header>
+
+  <h2>Nos produits</h2>
+
+  <section class="products" id="product-list"></section>
+
+  <section id="cart">
+    <h2>Votre panier</h2>
+    <ul id="cart-items"></ul>
+    <p><strong>Total :</strong> <span id="total">0</span> FCFA</p>
+    <button id="clear-cart">Vider le panier</button>
+  </section>
+
+  <script>
+    const products = [
+      { id: 1, name: "Bois de chauffage", price: 10000, image: "https://source.unsplash.com/wood-log" },
+      { id: 2, name: "Charbon de bois", price: 8000, image: "https://source.unsplash.com/charcoal" },
+      { id: 3, name: "Planche de bois", price: 12000, image: "https://source.unsplash.com/wood-board" },
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    const productList = document.getElementById("product-list");
+    const cartItems = document.getElementById("cart-items");
+    const total = document.getElementById("total");
+
+    function renderProducts() {
+      products.forEach(p => {
+        const div = document.createElement("div");
+        div.classList.add("product");
+        div.innerHTML = `
+          <img src="${p.image}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p>${p.price} FCFA</p>
+          <button onclick="addToCart(${p.id})">Ajouter au panier</button>
+        `;
+        productList.appendChild(div);
+      });
+    }
+
+    function renderCart() {
+      cartItems.innerHTML = "";
+      let totalPrice = 0;
+      cart.forEach((item, i) => {
+        totalPrice += item.price;
+        const li = document.createElement("li");
+        li.innerHTML = `
+          ${item.name} - ${item.price} FCFA 
+          <button onclick="removeFromCart(${i})">❌</button>
+        `;
+        cartItems.appendChild(li);
+      });
+      total.textContent = totalPrice;
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      cart.push(product);
+      renderCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    document.getElementById("clear-cart").addEventListener("click", () => {
+      cart = [];
+      renderCart();
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
